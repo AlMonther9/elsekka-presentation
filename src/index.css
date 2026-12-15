@@ -1,0 +1,139 @@
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/500.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --svnu-gold: #886717;
+  --svnu-gold-hover: #9a7520;
+  --svnu-gold-active: #755811;
+  --svnu-gold-tint: rgba(136, 103, 23, 0.1);
+  --svnu-metallic: #b8860b;
+  --svnu-champagne: #d6ae47;
+  --svnu-champagne-hover: #c49d35;
+  --svnu-obsidian: #1a1a1a;
+  --svnu-charcoal: #2d2d2d;
+  --svnu-espresso: #3a2f16;
+  --svnu-slate: #1f2937;
+  --svnu-canvas: #f4f5f7;
+  --svnu-surface: #ffffff;
+  --svnu-cream: #fefce8;
+  --svnu-ink: #111827;
+  --svnu-ink-muted: #4b5563;
+  --svnu-border: #e5e7eb;
+  --svnu-hero-gradient: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #b8860b 100%);
+  --svnu-hero-subtle: linear-gradient(135deg, #1a1a1a 0%, #242424 45%, #3a2f16 100%);
+  --svnu-card-warm: linear-gradient(to bottom right, #fefce8, #ffffff);
+  --svnu-dark-card: linear-gradient(to bottom right, #1a1a1a, #2d2d2d);
+}
+
+@layer base {
+  html {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, system-ui, sans-serif;
+    background-color: var(--svnu-canvas);
+    color: var(--svnu-ink);
+    -webkit-font-smoothing: antialiased;
+    color-scheme: light;
+  }
+
+  :where(a:any-link, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2.5px solid var(--svnu-gold);
+    outline-offset: 2px;
+  }
+}
+
+.svnu-hero-bg {
+  background-color: var(--svnu-obsidian);
+  background-image: var(--svnu-hero-gradient);
+}
+
+.svnu-hero-subtle {
+  background-color: var(--svnu-obsidian);
+  background-image: var(--svnu-hero-subtle);
+}
+
+.svnu-hero-dots {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.svnu-hero-bg.svnu-hero-dots {
+  background-color: var(--svnu-obsidian);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+    var(--svnu-hero-gradient);
+  background-size: 32px 32px, 100% 100%;
+}
+
+.svnu-hero-subtle.svnu-hero-dots {
+  background-color: var(--svnu-obsidian);
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    var(--svnu-hero-subtle);
+  background-size: 32px 32px, 100% 100%;
+}
+
+.svnu-dark-card {
+  background: var(--svnu-dark-card);
+  border: 1px solid rgba(184, 134, 11, 0.42);
+}
+
+.svnu-warm-card {
+  background: var(--svnu-card-warm);
+}
+
+.svnu-badge-pill {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(214, 174, 71, 0.48);
+  backdrop-filter: blur(8px);
+}
+
+.svnu-scroll {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(136, 103, 23, 0.35) transparent;
+}
+
+.phone-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(136, 103, 23, 0.28) transparent;
+}
+
+.trace-highlight {
+  position: relative;
+  animation: pulse-ring 1.35s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  border-color: var(--svnu-champagne) !important;
+  box-shadow: 0 0 0 3px rgba(214, 174, 71, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-bounce,
+  .animate-spin,
+  .animate-slide-in,
+  .animate-pulse-ring,
+  .animate-heat-pulse,
+  .trace-highlight {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
