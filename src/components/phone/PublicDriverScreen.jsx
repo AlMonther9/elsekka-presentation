@@ -18,44 +18,30 @@ export default function PublicDriverScreen() {
   const {
     isAr,
     demandByStop,
-    publicRequests,
     myPublicDriver,
     setMyPublicDriver,
-    activeTraceTarget,
     showToast,
   } = useApp();
 
   const [draftFrom, setDraftFrom] = useState(myPublicDriver.routeFrom);
   const [draftTo, setDraftTo] = useState(myPublicDriver.routeTo);
 
-  const hl = (t) => (activeTraceTarget === t ? 'trace-highlight' : '');
-
   const underservedStops = Object.values(demandByStop)
     .filter((d) => d.needsVehicles)
     .sort((a, b) => b.seats - a.seats);
 
-  const excludedCount = publicRequests.filter((r) => r.status !== 'active').length;
-
   const handlePreview = () => {
     if (draftFrom === draftTo) {
-      showToast(
-        'PUB-DR-02: Choose distinct start & destination stops.',
-        'PUB-DR-02: يجب تحديد نقطة بداية ووجهة مختلفتين.',
-        'error'
-      );
+      showToast('Pick two different stops for your route.', 'اختر نقطة انطلاق مختلفة عن الوجهة.', 'amber');
       return;
     }
     setMyPublicDriver((p) => ({ ...p, routePreviewing: true }));
-    showToast(
-      'Route preview shown (dashed blue) before publishing (PUB-FR-10).',
-      'معاينة المسار باللون الأزرق المتقطع قبل النشر (PUB-FR-10).',
-      'gold'
-    );
+    showToast('Previewing your route on the map.', 'معاينة خط السير على الخريطة قبل النشر.', 'gold');
   };
 
   const handlePublishRoute = () => {
     if (draftFrom === draftTo) {
-      showToast('PUB-DR-02: Valid start & destination required.', 'PUB-DR-02: اختر بداية ووجهة صالحتين.', 'error');
+      showToast('Pick two different stops first.', 'اختر بداية ووجهة مختلفتين أولاً.', 'amber');
       return;
     }
     setMyPublicDriver((p) => ({
@@ -66,8 +52,8 @@ export default function PublicDriverScreen() {
       routePreviewing: false,
     }));
     showToast(
-      'Route published & shared with all active Qena microbuses (PUB-FR-11)!',
-      'تم نشر ومشاركة مسارك مع جميع سائقي الميكروباص النشطين (PUB-FR-11)!',
+      'Route shared! Other microbus drivers now see where you’re heading.',
+      'تمت مشاركة خط سيرك! باقي السائقين يرون الآن المنطقة التي تتجه إليها.',
       'success'
     );
   };
@@ -76,9 +62,9 @@ export default function PublicDriverScreen() {
     const next = myPublicDriver.passengersOnboard + delta;
     if (next > myPublicDriver.maxCapacity) {
       showToast(
-        `PUB-DR-08 Violation: Cannot exceed max capacity (${myPublicDriver.maxCapacity} passengers)!`,
-        `حظر PUB-DR-08: لا يمكن تجاوز السعة القصوى للميكروباص (${myPublicDriver.maxCapacity} راكب)!`,
-        'error'
+        `Microbus is full (${myPublicDriver.maxCapacity}/${myPublicDriver.maxCapacity} seats)!`,
+        `الميكروباص مكتمل العدد (${myPublicDriver.maxCapacity}/${myPublicDriver.maxCapacity} راكب)!`,
+        'amber'
       );
       return;
     }
@@ -88,18 +74,16 @@ export default function PublicDriverScreen() {
 
   return (
     <div className="flex flex-col min-h-full bg-[#f4f5f7]">
-      {/* Header + GPS Toggle (PUB-FR-03, PUB-DR-07) */}
+      {/* Friendly Driver Header */}
       <div className="svnu-hero-subtle text-white px-3 py-2 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Flame className="w-4 h-4 text-[#d6ae47]" aria-hidden="true" />
           <div>
             <h2 className="text-[11px] font-bold">
-              {isAr ? 'سائق الميكروباص — الخريطة الحرارية' : 'Public Driver • Heat Map'}
+              {isAr ? 'خريطة زحام الطلاب — للميكروباص' : 'Live Student Crowd Map'}
             </h2>
             <p className="text-[9px] text-gray-300">
-              {isAr
-                ? `يُحسب بعدد الركاب • مستبعد: ${excludedCount} غير نشط`
-                : `By headcount • Excluded: ${excludedCount} inactive`}
+              {isAr ? 'شوف أكتر المحطات اللي فيها ركاب دلوقتي' : 'See where students are waiting right now'}
             </p>
           </div>
         </div>
@@ -109,12 +93,8 @@ export default function PublicDriverScreen() {
             const nextGps = !myPublicDriver.gpsEnabled;
             setMyPublicDriver((p) => ({ ...p, gpsEnabled: nextGps }));
             showToast(
-              nextGps
-                ? 'GPS Live (updates every 10s — PUB-NFR-02). Visible on map.'
-                : 'GPS Off — hidden from active vehicles (PUB-DR-07).',
-              nextGps
-                ? 'GPS مفعل (تحديث كل 10 ثوانٍ — PUB-NFR-02).'
-                : 'GPS مغلق — تم إخفاء مركبتك من الخريطة (PUB-DR-07).',
+              nextGps ? 'You are now visible on the map.' : 'You went offline from the map.',
+              nextGps ? 'موقعك ظاهر الآن للركاب وباقي السائقين.' : 'تم إخفاء موقعك مؤقتاً من الخريطة.',
               nextGps ? 'success' : 'amber'
             );
           }}
@@ -122,15 +102,14 @@ export default function PublicDriverScreen() {
             myPublicDriver.gpsEnabled
               ? 'bg-emerald-600/20 text-emerald-300 border-emerald-400/50'
               : 'bg-red-600/20 text-red-200 border-red-400/50'
-          } ${hl('pubdrv-gps')}`}
+          }`}
         >
           <Radio className="w-3 h-3" aria-hidden="true" />
-          <span>{myPublicDriver.gpsEnabled ? 'GPS ON' : 'GPS OFF'}</span>
+          <span>{myPublicDriver.gpsEnabled ? (isAr ? 'متاح' : 'Online') : (isAr ? 'مخفي' : 'Offline')}</span>
         </button>
       </div>
 
       <div className="p-2.5 space-y-2 flex-1">
-        {/* Live Demand Heat Map (PUB-FR-02, 04..08) */}
         <QenaMap
           mode="heatmap"
           compact
@@ -146,18 +125,15 @@ export default function PublicDriverScreen() {
             setDraftTo(id);
             setMyPublicDriver((p) => ({ ...p, routePreviewing: true }));
           }}
-          highlightTarget={
-            activeTraceTarget === 'pubdrv-heat' || activeTraceTarget === 'pubdrv-map'
-          }
         />
 
-        {/* Underserved Areas Alert (PUB-FR-13, PUB-DR-06) */}
+        {/* High-Demand Tip */}
         <div
           className={`rounded-xl border p-2 flex items-center justify-between gap-2 ${
             underservedStops.length > 0
               ? 'bg-red-50 border-red-200 text-red-900'
               : 'bg-emerald-50 border-emerald-200 text-emerald-900'
-          } ${hl('pubdrv-underserved')}`}
+          }`}
         >
           <div className="flex items-center gap-1.5 min-w-0">
             <AlertTriangle className="w-4 h-4 shrink-0 text-red-600" aria-hidden="true" />
@@ -165,14 +141,14 @@ export default function PublicDriverScreen() {
               <p className="text-[10px] font-bold truncate">
                 {underservedStops.length > 0
                   ? isAr
-                    ? `منطقة تحتاج ميكروباص: ${getStopById(underservedStops[0].stopId).shortAr} (${underservedStops[0].seats} راكب)`
-                    : `Needs Bus: ${getStopById(underservedStops[0].stopId).shortEn} (${underservedStops[0].seats} riders)`
+                    ? `زحام في ${getStopById(underservedStops[0].stopId).shortAr}: ${underservedStops[0].seats} طالب مستني!`
+                    : `Busy Stop: ${getStopById(underservedStops[0].stopId).shortEn} (${underservedStops[0].seats} waiting!)`
                   : isAr
-                  ? 'التغطية متوازنة في جميع المحطات'
-                  : 'All zones balanced with microbuses'}
+                  ? 'كل المحطات مغطاة بشكل ممتاز الآن'
+                  : 'All stops are well covered right now'}
               </p>
               <p className="text-[9px] opacity-80">
-                {isAr ? 'مقارنة الطلب بعدد المركبات المتاحة (PUB-FR-13)' : 'Demand vs. active supply (PUB-FR-13)'}
+                {isAr ? 'اتجه لهنا عشان تملى أسرع' : 'Head here to fill your bus faster'}
               </p>
             </div>
           </div>
@@ -190,31 +166,29 @@ export default function PublicDriverScreen() {
                   routePreviewing: false,
                 }));
                 showToast(
-                  `Route redirected to ${getStopById(target).shortEn} & shared!`,
-                  `تم توجيه مسارك إلى ${getStopById(target).shortAr} ومشاركته!`,
+                  `Great! Heading to ${getStopById(target).shortEn} — other drivers notified.`,
+                  `ممتاز! تم توجيه خط سيرك إلى ${getStopById(target).shortAr} وإبلاغ باقي السائقين.`,
                   'success'
                 );
               }}
               className="shrink-0 px-2 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[9px] font-bold"
             >
-              {isAr ? 'توجّه لهنا' : 'Head Here'}
+              {isAr ? 'رايح لهنا' : 'Go Here'}
             </button>
           )}
         </div>
 
-        {/* Route Selection -> Preview -> Publish/Share (PUB-FR-09..12, PUB-DR-02) */}
-        <div className={`bg-white rounded-xl border border-gray-200 p-2.5 shadow-sm space-y-2 ${hl('pubdrv-route')}`}>
-          <div className="flex items-center justify-between text-[10px]">
-            <span className="font-bold text-gray-800 flex items-center gap-1">
-              <Route className="w-3.5 h-3.5 text-[#886717]" aria-hidden="true" />
-              {isAr ? 'مشاركة المسار المخطط (PUB-FR-09..12)' : 'Plan & Share Route (PUB-FR-09..12)'}
-            </span>
-          </div>
+        {/* Share My Route */}
+        <div className="bg-white rounded-xl border border-gray-200 p-2.5 shadow-sm space-y-2">
+          <span className="text-[10px] font-bold text-gray-800 flex items-center gap-1">
+            <Route className="w-3.5 h-3.5 text-[#886717]" aria-hidden="true" />
+            {isAr ? 'شارك خط سيرك مع باقي الميكروباصات' : 'Share Where You’re Heading'}
+          </span>
           <div className="grid grid-cols-2 gap-1.5">
             <select
               id="pubdrv-route-from"
               name="routeFrom"
-              aria-label="Route start"
+              aria-label="Starting stop"
               value={draftFrom}
               onChange={(e) => setDraftFrom(e.target.value)}
               className="h-7 px-1.5 rounded-lg border border-gray-300 text-[10px] font-bold bg-white"
@@ -228,7 +202,7 @@ export default function PublicDriverScreen() {
             <select
               id="pubdrv-route-to"
               name="routeTo"
-              aria-label="Route destination"
+              aria-label="Destination stop"
               value={draftTo}
               onChange={(e) => setDraftTo(e.target.value)}
               className="h-7 px-1.5 rounded-lg border border-gray-300 text-[10px] font-bold bg-white"
@@ -247,7 +221,7 @@ export default function PublicDriverScreen() {
               className="py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-[10px] font-bold flex items-center justify-center gap-1"
             >
               <Eye className="w-3 h-3" aria-hidden="true" />
-              <span>{isAr ? 'معاينة المسار' : 'Preview Route'}</span>
+              <span>{isAr ? 'شوف الطريق' : 'Preview'}</span>
             </button>
             <button
               type="button"
@@ -255,18 +229,18 @@ export default function PublicDriverScreen() {
               className="py-1.5 rounded-lg bg-[#886717] hover:bg-[#9a7520] text-white text-[10px] font-bold flex items-center justify-center gap-1"
             >
               <Share2 className="w-3 h-3" aria-hidden="true" />
-              <span>{isAr ? 'نشر ومشاركة' : 'Publish & Share'}</span>
+              <span>{isAr ? 'انشر خط السير' : 'Share Route'}</span>
             </button>
           </div>
         </div>
 
-        {/* Capacity Guard (PUB-DR-08) */}
-        <div className={`bg-white rounded-xl border border-gray-200 px-2.5 py-2 shadow-sm flex items-center justify-between ${hl('pubdrv-capacity')}`}>
+        {/* Seats Counter */}
+        <div className="bg-white rounded-xl border border-gray-200 px-2.5 py-2 shadow-sm flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Users className="w-4 h-4 text-[#886717]" aria-hidden="true" />
             <div>
               <p className="text-[10px] font-bold text-gray-900">
-                {isAr ? 'سعة الميكروباص (PUB-DR-08)' : 'Microbus Capacity (PUB-DR-08)'}
+                {isAr ? 'الركاب في العربية الآن' : 'Seats Filled on Bus'}
               </p>
               <div className="w-28 h-1.5 rounded-full bg-gray-200 overflow-hidden mt-0.5">
                 <div
@@ -296,7 +270,7 @@ export default function PublicDriverScreen() {
             </span>
             <button
               type="button"
-              aria-label="Board passenger"
+              aria-label="Add passenger"
               onClick={() => adjustCapacity(1)}
               className="h-6 w-6 rounded-md bg-[#886717] text-white flex items-center justify-center"
             >
@@ -308,4 +282,3 @@ export default function PublicDriverScreen() {
     </div>
   );
 }
-

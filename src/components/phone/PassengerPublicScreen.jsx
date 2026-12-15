@@ -25,7 +25,6 @@ export default function PassengerPublicScreen() {
     cancelPublicRequest,
     publicDrivers,
     demandByStop,
-    activeTraceTarget,
     setFreePlay,
     setPhoneScreen,
   } = useApp();
@@ -39,8 +38,6 @@ export default function PassengerPublicScreen() {
   const stopDemand = demandByStop[pickupId];
   const ArrowIcon = isAr ? ArrowLeft : ArrowRight;
 
-  const hl = (t) => (activeTraceTarget === t ? 'trace-highlight' : '');
-
   return (
     <div className="flex flex-col min-h-full bg-[#f4f5f7]">
       {/* Header */}
@@ -51,10 +48,10 @@ export default function PassengerPublicScreen() {
           </div>
           <div>
             <h2 className="text-xs font-bold">
-              {isAr ? 'رحلة ميكروباص (Public Ride)' : 'Public Microbus Ride'}
+              {isAr ? 'ميكروباص — اطلب من محطتك' : 'Microbus • Smart Shared Ride'}
             </h2>
             <p className="text-[10px] text-[#d6ae47]">
-              {isAr ? 'مرتبطة لحظياً بالخريطة الحرارية' : 'Live-linked to Driver Heat Map'}
+              {isAr ? 'السائقون يرون طلبك فوراً على الخريطة' : 'Nearby buses see your stop right away'}
             </p>
           </div>
         </div>
@@ -67,7 +64,7 @@ export default function PassengerPublicScreen() {
           className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9px] font-bold bg-white/10 text-[#d6ae47] border border-[#d6ae47]/40 hover:bg-white/20"
         >
           <Flame className="w-3 h-3" aria-hidden="true" />
-          <span>{isAr ? 'شوف الحرارة' : 'View HeatMap'}</span>
+          <span>{isAr ? 'شوف خريطة السائق' : 'Driver View'}</span>
         </button>
       </div>
 
@@ -81,13 +78,12 @@ export default function PassengerPublicScreen() {
           showDriverTracking={Boolean(myActiveReq)}
         />
 
-        {/* WAITING SCREEN + "تمام" Boarding Confirmation (elsekka.docx §5.4 + PASS-FR-13, 14) */}
         {myActiveReq ? (
-          <div className={`bg-white rounded-xl border-2 border-[#b8860b] p-3 shadow-md space-y-2.5 ${hl('pub-waiting')}`}>
+          <div className="bg-white rounded-xl border-2 border-[#b8860b] p-3 shadow-md space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#886717] bg-[#886717]/10 px-2 py-0.5 rounded-full">
                 <BellRing className="w-3 h-3 animate-bounce" aria-hidden="true" />
-                {isAr ? 'جاري الانتظار — ظاهر للسائقين' : 'Waiting — Live on Heat Map'}
+                {isAr ? 'السائقون شافوا طلبك الآن!' : 'Drivers See You Waiting!'}
               </span>
               <span className="text-[11px] font-extrabold text-gray-900">
                 {myActiveReq.seats} {isAr ? 'مقاعد' : 'Seats'}
@@ -102,12 +98,11 @@ export default function PassengerPublicScreen() {
               </p>
               <p className="text-[10px] text-gray-600">
                 {isAr
-                  ? `إجمالي الطلب الآن في محطتك: ${demandByStop[myActiveReq.pickupId]?.seats || 0} طالب • أقرب ميكروباص خلال 3 دقائق`
-                  : `Total demand at your stop now: ${demandByStop[myActiveReq.pickupId]?.seats || 0} students • Nearest bus ~3 min`}
+                  ? `إجمالي المنتظرين في محطتك الآن: ${demandByStop[myActiveReq.pickupId]?.seats || 0} طالب • أقرب ميكروباص خلال 3 د`
+                  : `${demandByStop[myActiveReq.pickupId]?.seats || 0} students waiting at this stop • Nearest bus ~3 min`}
               </p>
             </div>
 
-            {/* "تمام" Boarding Confirmation Button */}
             <button
               type="button"
               onClick={() => completePublicRequest(myActiveReq.id)}
@@ -115,7 +110,7 @@ export default function PassengerPublicScreen() {
             >
               <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
               <span>
-                {isAr ? 'تمام — ركبت الميكروباص (تحديث الطلب)' : 'Tamam (تمام) — I Boarded! Update Heat Map'}
+                {isAr ? 'تمام — ركبت الميكروباص!' : 'Tamam (تمام) — I’m On Board!'}
               </span>
             </button>
 
@@ -125,20 +120,20 @@ export default function PassengerPublicScreen() {
               className="w-full py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold flex items-center justify-center gap-1"
             >
               <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{isAr ? 'إلغاء الطلب (PASS-FR-13)' : 'Cancel Request (PASS-FR-13)'}</span>
+              <span>{isAr ? 'إلغاء الانتظار' : 'Cancel Wait'}</span>
             </button>
           </div>
         ) : (
           <>
-            {/* Pickup + Destination + Seat Quantity (PASS-FR-08) */}
             <div className="bg-white rounded-xl border border-gray-200 p-2.5 shadow-sm space-y-2">
               <div className="grid grid-cols-2 gap-1.5">
                 <div>
                   <label htmlFor="pub-from" className="block text-[9px] font-bold text-gray-500">
-                    {isAr ? 'محطة الانتظار' : 'My Qena Stop'}
+                    {isAr ? 'محطتك الحالية' : 'Your Stop'}
                   </label>
                   <select
                     id="pub-from"
+                    name="publicPickup"
                     value={pickupId}
                     onChange={(e) => setPickupId(e.target.value)}
                     className="w-full h-7 px-1.5 rounded-lg border border-gray-300 text-[10px] font-bold bg-white"
@@ -152,10 +147,11 @@ export default function PassengerPublicScreen() {
                 </div>
                 <div>
                   <label htmlFor="pub-to" className="block text-[9px] font-bold text-gray-500">
-                    {isAr ? 'الوجهة' : 'Destination'}
+                    {isAr ? 'رايح فين؟' : 'Destination'}
                   </label>
                   <select
                     id="pub-to"
+                    name="publicDest"
                     value={destId}
                     onChange={(e) => setDestId(e.target.value)}
                     className="w-full h-7 px-1.5 rounded-lg border border-gray-300 text-[10px] font-bold bg-white"
@@ -169,18 +165,17 @@ export default function PassengerPublicScreen() {
                 </div>
               </div>
 
-              {/* Seat Quantity Selector (PASS-FR-08 -> feeds PUB-FR-07) */}
-              <div className={`flex items-center justify-between bg-[#fefce8] border border-[#b8860b]/35 rounded-lg px-2.5 py-1.5 ${hl('pub-seats')}`}>
+              <div className="flex items-center justify-between bg-[#fefce8] border border-[#b8860b]/35 rounded-lg px-2.5 py-1.5">
                 <div className="flex items-center gap-1.5">
                   <Users className="w-4 h-4 text-[#886717]" aria-hidden="true" />
                   <div>
                     <p className="text-[11px] font-bold text-gray-900">
-                      {isAr ? 'عدد المقاعد المطلوبة' : 'Seats Needed'}
+                      {isAr ? 'كام كرسي محتاجين؟' : 'How many seats?'}
                     </p>
                     <p className="text-[9px] text-gray-600">
                       {isAr
-                        ? `الطلب الحالي بالمحطة: ${stopDemand?.seats || 0} راكب`
-                        : `Current stop demand: ${stopDemand?.seats || 0} riders`}
+                        ? `منتظر هنا الآن: ${stopDemand?.seats || 0} طالب`
+                        : `Waiting here now: ${stopDemand?.seats || 0} students`}
                     </p>
                   </div>
                 </div>
@@ -205,11 +200,10 @@ export default function PassengerPublicScreen() {
                 </div>
               </div>
 
-              {/* Need a Ride Primary CTA (PASS-FR-07) */}
               <button
                 type="button"
                 onClick={() => createPublicRequest(pickupId, destId, seats)}
-                className={`w-full py-2.5 rounded-xl bg-[#d6ae47] hover:bg-[#c49d35] text-[#1f2933] text-xs font-extrabold shadow-sm transition-colors flex items-center justify-center gap-1.5 ${hl('pub-need-ride')}`}
+                className="w-full py-2.5 rounded-xl bg-[#d6ae47] hover:bg-[#c49d35] text-[#1f2933] text-xs font-extrabold shadow-sm transition-colors flex items-center justify-center gap-1.5"
               >
                 <Bus className="w-4 h-4" aria-hidden="true" />
                 <span>
@@ -220,10 +214,9 @@ export default function PassengerPublicScreen() {
               </button>
             </div>
 
-            {/* Available Public Vehicles & Estimated Fares (PASS-FR-09, PASS-DR-03) */}
-            <div className={`space-y-1 ${hl('pub-vehicles')}`}>
+            <div className="space-y-1">
               <p className="text-[10px] font-bold text-gray-500">
-                {isAr ? 'الميكروباصات المتاحة والأجرة التقديرية (PASS-FR-09)' : 'Nearby Microbuses & Est. Fares (PASS-FR-09)'}
+                {isAr ? 'أقرب الميكروباصات على الطريق' : 'Microbuses Heading Your Way'}
               </p>
               {activeMicrobuses.slice(0, 2).map((bus) => (
                 <div
@@ -232,12 +225,12 @@ export default function PassengerPublicScreen() {
                 >
                   <div>
                     <p className="font-bold text-gray-900">
-                      {isAr ? bus.vehicleAr : bus.vehicleEn} • <span className="text-[#886717]">{bus.plate}</span>
+                      {isAr ? bus.vehicleAr : bus.vehicleEn}
                     </p>
                     <p className="text-gray-500">
                       {isAr
-                        ? `متاح ${bus.maxCapacity - bus.currentPassengers} مقاعد • يصل خلال ${bus.etaMin} د`
-                        : `${bus.maxCapacity - bus.currentPassengers} seats free • ETA ${bus.etaMin} min`}
+                        ? `متاح ${bus.maxCapacity - bus.currentPassengers} مقاعد • يصل خلال ${bus.etaMin} دقائق`
+                        : `${bus.maxCapacity - bus.currentPassengers} seats free • ~${bus.etaMin} min away`}
                     </p>
                   </div>
                   <span className="font-extrabold text-[#886717] bg-[#886717]/10 px-2 py-0.5 rounded-md">
@@ -252,4 +245,3 @@ export default function PassengerPublicScreen() {
     </div>
   );
 }
-

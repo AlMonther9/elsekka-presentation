@@ -1,14 +1,13 @@
 import React from 'react';
 import { useApp } from '../../context/AppContext.jsx';
 import SvnuPortalScreen from './SvnuPortalScreen.jsx';
-import ArchitectureScreen from './ArchitectureScreen.jsx';
-import AuthScreen from './AuthScreen.jsx';
-import DriverVerifyScreen from './DriverVerifyScreen.jsx';
+import CompareScreen from './CompareScreen.jsx';
+import ModePickerScreen from './ModePickerScreen.jsx';
 import PassengerPrivateScreen from './PassengerPrivateScreen.jsx';
 import PassengerPublicScreen from './PassengerPublicScreen.jsx';
 import PublicDriverScreen from './PublicDriverScreen.jsx';
 import PrivateDriverScreen from './PrivateDriverScreen.jsx';
-import NfrLabScreen from './NfrLabScreen.jsx';
+import TrustSafetyScreen from './TrustSafetyScreen.jsx';
 
 export default function PhoneApp() {
   const { phoneScreen } = useApp();
@@ -16,12 +15,10 @@ export default function PhoneApp() {
   switch (phoneScreen) {
     case 'portal':
       return <SvnuPortalScreen />;
-    case 'architecture':
-      return <ArchitectureScreen />;
-    case 'auth':
-      return <AuthScreen />;
-    case 'driver-verify':
-      return <DriverVerifyScreen />;
+    case 'compare':
+      return <CompareScreen />;
+    case 'mode-picker':
+      return <ModePickerScreen />;
     case 'pass-private':
       return <PassengerPrivateScreen />;
     case 'pass-public':
@@ -30,10 +27,9 @@ export default function PhoneApp() {
       return <PublicDriverScreen />;
     case 'priv-driver':
       return <PrivateDriverScreen />;
-    case 'nfr-lab':
-      return <NfrLabScreen />;
+    case 'trust':
+      return <TrustSafetyScreen />;
     default:
       return <SvnuPortalScreen />;
   }
 }
-

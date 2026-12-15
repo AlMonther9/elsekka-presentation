@@ -242,10 +242,10 @@ export default function PresentationShell() {
               ))}
             </div>
 
-            {/* Interactive Traceability Hint */}
+            {/* Interactive Try Hint */}
             <div className="hidden xl:flex items-center gap-1.5 text-[11px] font-semibold text-gray-500">
               <Info className="w-3.5 h-3.5 text-[#886717]" aria-hidden="true" />
-              <span>{t.clickReqHint}</span>
+              <span>{t.tryPhoneHint}</span>
             </div>
           </footer>
         </section>
@@ -273,7 +273,7 @@ export default function PresentationShell() {
         <div className="svnu-hero-subtle text-white px-5 py-3.5 flex items-center justify-between">
           <div>
             <h2 id="slides-modal-title" className="text-base font-bold">
-              {isAr ? 'فهرس الشرائح (12 شريحة)' : 'Presentation Slide Navigator (12 Slides)'}
+              {isAr ? `فهرس الشرائح (${SLIDE_META.length} شرائح)` : `Presentation Slides (${SLIDE_META.length} Slides)`}
             </h2>
             <p className="text-xs text-[#d6ae47]">
               {isAr

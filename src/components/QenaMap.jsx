@@ -362,7 +362,7 @@ export default function QenaMap({
             </span>
             <span className="inline-flex items-center gap-1 font-semibold text-[#886717]">
               🚐 {activeBuses.length + (myPublicDriver.gpsEnabled ? 1 : 0)}{' '}
-              {isAr ? 'نشط' : 'GPS'}
+              {isAr ? 'ميكروباص' : 'buses'}
             </span>
           </>
         ) : (
